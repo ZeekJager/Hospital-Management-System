@@ -1,11 +1,8 @@
 import io.github.zeekjager.hms.ui.Icons;
 import io.github.zeekjager.hms.ui.Theme;
-import io.github.zeekjager.hms.ui.components.GradientPanel;
 
 import javax.imageio.ImageIO;
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -35,55 +32,36 @@ public class Banner {
                 g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
                 g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
-                JPanel bg = new GradientPanel(null, 0, 0.88f);
-                bg.setSize(w, h);
-                bg.paint(g);
+                // Calm and plain: a light page, the app's name in one colour, and the real
+                // dashboard doing the talking.
+                g.setColor(new Color(0xF4F6F8));
+                g.fillRect(0, 0, w, h);
 
-                Icons.app(56).paintIcon(null, g, 64, 70);
-                g.setColor(Color.WHITE);
-                g.setFont(Theme.semibold(22f));
-                g.drawString("HiLCoE Medical Group", 136, 108);
+                Icons.app(36).paintIcon(null, g, 64, 64);
+                g.setColor(new Color(0x0F172A));
+                g.setFont(Theme.bold(30f));
+                g.drawString("Hospital Management System", 112, 92);
+                g.setFont(Theme.regular(17f));
+                g.setColor(new Color(0x475569));
+                g.drawString("Java 17 desktop app for a clinic: staff, patients and double-booking-safe appointments.", 64, 136);
 
-                g.setFont(Theme.bold(54f));
-                g.drawString("Hospital", 64, 220);
-                g.drawString("Management", 64, 284);
-                g.setColor(new Color(0x99F6E4));
-                g.drawString("System", 64, 348);
-
-                g.setFont(Theme.regular(20f));
-                g.setColor(new Color(255, 255, 255, 215));
-                g.drawString("Role-based desktop app for doctors,", 64, 404);
-                g.drawString("patients, receptionists and admins.", 64, 432);
-
-                String[] chips = {"Java 17", "Swing + FlatLaf", "MySQL 8", "BCrypt"};
-                int x = 64;
-                g.setFont(Theme.semibold(15f));
-                for (String chip : chips) {
-                    int cw = g.getFontMetrics().stringWidth(chip) + 28;
-                    g.setColor(new Color(255, 255, 255, 34));
-                    g.fillRoundRect(x, 470, cw, 34, 34, 34);
-                    g.setColor(new Color(255, 255, 255, 70));
-                    g.drawRoundRect(x, 470, cw - 1, 33, 34, 34);
-                    g.setColor(Color.WHITE);
-                    g.drawString(chip, x + 14, 493);
-                    x += cw + 10;
-                }
-
-                int sx = 560;
-                int sy = 96;
-                int sw = 840;
-                int sh = sw * shot.getHeight() / shot.getWidth();
-                for (int i = 18; i > 0; i -= 2) {
-                    g.setColor(new Color(2, 6, 23, 10));
-                    g.fill(new RoundRectangle2D.Float(sx - i, sy - i + 10, sw + 2 * i, sh + 2 * i, 30 + i, 30 + i));
+                int sx = 64;
+                int sy = 172;
+                int sw = w - 2 * sx;
+                int sh = h - sy;
+                // Show the top of the dashboard at full width, cropped at the bottom edge.
+                int srcH = shot.getWidth() * sh / sw;
+                BufferedImage top = shot.getSubimage(0, 0, shot.getWidth(), Math.min(srcH, shot.getHeight()));
+                for (int i = 12; i > 0; i -= 2) {
+                    g.setColor(new Color(15, 23, 42, 6));
+                    g.fill(new RoundRectangle2D.Float(sx - i, sy - i + 6, sw + 2 * i, sh + 2 * i, 20 + i, 20 + i));
                 }
                 Graphics2D clip = (Graphics2D) g.create();
-                clip.setClip(new RoundRectangle2D.Float(sx, sy, sw, sh, 18, 18));
-                clip.drawImage(shot, sx, sy, sw, sh, null);
+                clip.setClip(new RoundRectangle2D.Float(sx, sy, sw, sh + 40, 14, 14));
+                clip.drawImage(top, sx, sy, sw, sh, null);
                 clip.dispose();
-                g.setComposite(AlphaComposite.SrcOver.derive(0.35f));
-                g.setColor(Color.WHITE);
-                g.draw(new RoundRectangle2D.Float(sx, sy, sw, sh, 18, 18));
+                g.setColor(new Color(0xD7DEE6));
+                g.draw(new RoundRectangle2D.Float(sx, sy, sw - 1, sh + 40, 14, 14));
                 g.dispose();
                 ImageIO.write(img, "png", out);
                 System.out.println("saved " + out);

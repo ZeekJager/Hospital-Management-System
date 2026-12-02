@@ -77,7 +77,7 @@ public final class LoginFrame extends JFrame {
         brand.add(name);
         hero.add(brand);
 
-        JLabel headline = new JLabel("<html>Every patient.<br>Every doctor.<br><span style='color:#99F6E4'>One calm dashboard.</span></html>");
+        JLabel headline = new JLabel("<html>Every patient.<br>Every doctor.<br>One calm dashboard.</html>");
         headline.setFont(Theme.bold(40f));
         headline.setForeground(Color.WHITE);
         hero.add(headline);
