@@ -1,0 +1,26 @@
+# Local MySQL with the schema and demo data preloaded.
+#   docker compose up -d        start (first run creates and seeds the database)
+#   docker compose down -v      stop and wipe the data, so the next start reseeds
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: hms-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${HMS_DB_ROOT_PASSWORD:-root-dev-only}
+      MYSQL_DATABASE: hospital
+      MYSQL_USER: ${HMS_DB_USER:-hms}
+      MYSQL_PASSWORD: ${HMS_DB_PASSWORD:-hms}
+    ports:
+      - "${HMS_DB_PORT:-3306}:3306"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - hms-data:/var/lib/mysql
+    healthcheck:
+      # TCP only answers once the init scripts have run (the init server has networking off).
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  hms-data:
